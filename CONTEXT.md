@@ -80,28 +80,48 @@ _Avoid_: Merkliste, Schnellzugriff, Lieblingsessen
 ### Datenbestand
 
 **Startliste**:
-Die handkuratierte Liste von Grundnahrungsmitteln, die mit der App ausgeliefert wird. Für den
-Nutzer ist sie unveränderlich; korrigieren und ausblenden kann er sie, überschreiben nicht.
+Die handkuratierte Liste von Grundnahrungsmitteln, die mit der App ausgeliefert wird. Sie ist
+eine Lieferung, kein Bestand: beim Basisdatenabgleich geht sie in die Lebensmittelliste über und
+gehört dort dem Nutzer. Ausgelieferte Datensätze sind unveränderlich — Änderungen laufen über
+Reparaturen.
 _Avoid_: Datenbank, Lebensmitteldatenbank, Stammdaten
 
 **Lebensmittelliste**:
-Alles, was der Nutzer beim Erfassen zur Auswahl hat: die Startliste plus seine eigenen
-Lebensmittel, abzüglich der ausgeblendeten.
+Der eine Bestand an Lebensmitteln, der dem Nutzer gehört. Jeder Datensatz darin ist änderbar und
+wirklich löschbar, gleichgültig ob er einmal mitgeliefert wurde.
 _Avoid_: Katalog, Auswahl
 
+**Referenzkopie**:
+Die ausgelieferte Startliste, wie sie im Bundle liegen bleibt. Sie wird nie angezeigt und nie
+gelesen, um die Lebensmittelliste zusammenzusetzen — sie beantwortet nur, woher ein Datensatz
+stammt, was ursprünglich darin stand und was sich wiederherstellen lässt.
+_Avoid_: Backup, Original, Default-Liste
+
+**Basisdatenabgleich**:
+Der Vorgang bei jedem App-Start, der neue Lebensmittel der Startliste übernimmt und offene
+Reparaturen anwendet. Rein additiv, idempotent und ohne Sonderfall für den ersten Start; ein
+Verzeichnis der je ausgelieferten IDs verhindert, dass Gelöschtes wiederkommt.
+_Avoid_: Seed, Migration, Sync, Import
+
 **Eigenes Lebensmittel**:
-Ein Lebensmittel, das der Nutzer selbst angelegt hat. Es existiert nur auf seinem Gerät und
-lässt sich wirklich löschen.
+Ein Lebensmittel, dessen ID nicht in der Referenzkopie steht — der Nutzer hat es selbst angelegt.
+Es trägt eine zufällige ID (ULID), während mitgelieferte sprechende IDs tragen.
 _Avoid_: Custom-Eintrag, benutzerdefiniertes Lebensmittel
 
 **Korrektur**:
-Eine Änderung des Nutzers an einem Lebensmittel der Startliste. Sie liegt neben der Startliste
-und überlebt deshalb App-Updates.
+Eine Änderung des Nutzers an einem mitgelieferten Lebensmittel. Sie ist kein eigener Datensatz,
+sondern ein abgeleiteter Zustand: der Datensatz weicht von der Referenzkopie ab.
 _Avoid_: Override, Anpassung, Patch
 
+**Reparatur**:
+Eine ausgelieferte, gezielte Berichtigung eines bereits ausgelieferten Werts, mit Vorher- und
+Nachher-Wert und Begründung. Sie greift nur, solange der Nutzer den Wert nicht selbst geändert
+hat, und schreibt keine Einträge um.
+_Avoid_: Update, Patch, Hotfix
+
 **Herkunft**:
-Woher ein Lebensmittel stammt — mitgeliefert, mitgeliefert und korrigiert, oder eigen. Sie
-ergibt sich daraus, wo das Lebensmittel liegt, und wird nicht eigens vermerkt.
+Woher ein Lebensmittel stammt — mitgeliefert, mitgeliefert und korrigiert, oder eigen. Sie ergibt
+sich aus dem Vergleich mit der Referenzkopie und wird nicht als Feld geführt.
 _Avoid_: Quelle, Typ
 
 **Einstellungen**:

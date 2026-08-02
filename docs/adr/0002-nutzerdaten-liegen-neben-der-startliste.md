@@ -1,5 +1,11 @@
 # Nutzerdaten liegen neben der Startliste, nicht darin
 
+> **Ersetzt durch [ADR 0005](0005-die-lebensmittelliste-gehoert-dem-nutzer.md).** Die Begründung
+> unten setzt voraus, dass die Startliste zur Laufzeit im Bundle wohnt und beim Deployment ersetzt
+> wird. Wird sie stattdessen einmalig nach IndexedDB übernommen, entsteht die Kollision nicht, die
+> die getrennten Bestände vermeiden sollten. Der **dauerhafte ID-Vertrag** aus diesem ADR gilt
+> unverändert weiter — ADR 0005 dehnt ihn auf alle Datensätze aus.
+
 Die mitgelieferte Startliste und alles, was der Nutzer beisteuert, sind getrennte Bestände.
 Favoriten, Korrekturen, Ausblendungen und eigene Lebensmittel sind eigene Datensätze, die per
 ID in die Startliste zeigen; auf einen mitgelieferten Datensatz wird nie geschrieben. Die
