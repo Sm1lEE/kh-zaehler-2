@@ -74,11 +74,20 @@ _Avoid_: Mahlzeit, Kategorie, Tageszeit
 _Code_: `mealLabel?: 'breakfast' | 'lunch' | 'dinner' | 'snack'` — die deutschen Anzeigetexte
 liegen in der Anzeigeschicht, nicht im Datensatz
 
+**Zeitpunkt**:
+Wann ein Eintrag gegessen wurde, festgehalten als die Uhrzeit, die beim Erfassen dastand. Sie wird
+nie umgerechnet — auch nicht, wenn das Gerät später in einer anderen Zeitzone steht.
+_Avoid_: Datum, Uhrzeit, Zeitstempel
+_Code_: `eatenAt`, ein ISO-8601-String mit Offset (`'2026-03-03T19:00+01:00'`, ADR 0008); nicht
+`at`, damit ein späteres `recordedAt` daneben Platz hat
+
 **Tag**:
-Alle Einträge, deren Zeitpunkt in dasselbe Datum fällt — eine Sicht auf die Einträge, nichts
-Eigenständiges.
+Alle Einträge, deren Zeitpunkt auf dasselbe Datum fällt — eine Sicht auf die Einträge, nichts
+Eigenständiges. Der Tag beginnt um Mitternacht und ist schlicht der Datumsteil des Zeitpunkts;
+es gibt keine verstellbare Tagesgrenze (ADR 0008).
 _Avoid_: Tagebuch, Tageseintrag
-_Code_: `Day`, abgeleitet — kein gespeicherter Datensatz
+_Code_: `Day`, abgeleitet — kein gespeicherter Datensatz; `dayOf(entry)` schneidet den Datumsteil
+aus `eatenAt`
 
 **Tagesverbrauch**:
 Die Summe der gerundeten Kohlenhydrate aller Einträge eines Tages. Gerundet wird beim Eintrag, nicht
@@ -87,10 +96,15 @@ _Avoid_: Aufnahme, Konsum, Bilanz, Tagessumme
 _Code_: `dailyTotal` — nennt wie das deutsche Wort die Summe, nicht den Stoff
 
 **Zielwert**:
-Die Grammzahl Kohlenhydrate, gegen die ein Tag bewertet wird. Sie gilt ab dem Tag, an dem sie
-gesetzt wurde; frühere Tage behalten den Zielwert, der damals galt.
+Die Grammzahl Kohlenhydrate, gegen die ein Tag bewertet wird — eine **weiche Obergrenze**, kein
+Tor, das um Mitternacht zuschnappt (ADR 0009). Ein einziger Wert für alle Tage, weder je
+Wochentag noch je Mahlzeit. Er ist **optional**: keinen zu haben ist ein normaler Dauerzustand,
+und solche Tage werden nicht bewertet. Er gilt ab dem Tag, an dem er gesetzt wurde; frühere Tage
+behalten den Zielwert, der damals galt.
 _Avoid_: Limit, Budget, Tagesziel, Grenzwert
-_Code_: `Target { validFrom, grams }`, versioniert (ADR 0001); nicht `goal`, `limit`, `budget`
+_Code_: `Target { validFrom: 'YYYY-MM-DD', grams: number | null }`, versioniert als
+`settings.targets` (ADR 0001, 0009); `grams: null` ist die Version „ab hier ohne Zielwert", nicht
+`goal`, `limit`, `budget`
 
 **Favorit**:
 Ein Lebensmittel, das der Nutzer für den schnellen Zugriff markiert hat.
@@ -159,8 +173,9 @@ _Code_: `origin: 'shipped' | 'shipped-edited' | 'own'`, abgeleitet; „mitgelief
 `shipped`
 
 **Einstellungen**:
-Alles, was der Nutzer für sich einstellt — Zielwert, Anzeigeeinheit, Tagesgrenze. Es gibt
-keine Accounts und keine Profile.
+Alles, was der Nutzer für sich einstellt — Zielwert und Anzeigeeinheit. Eine Tagesgrenze steht
+nicht darunter: sie liegt fest um Mitternacht (ADR 0008). Es gibt keine Accounts und keine
+Profile.
 _Avoid_: Profil, Konto, Nutzerdaten
 _Code_: `settings`
 </content>
