@@ -6,44 +6,57 @@ Gerät.
 
 ## Language
 
+Beschrieben wird auf Deutsch, benannt auf Englisch (ADR 0007). Die
+`_Code_`-Zeile eines Eintrags ist die einzige verbindliche Übersetzung: Typen in `PascalCase`,
+Felder, Funktionen und Export-Schlüssel in `camelCase`, Dateinamen in `kebab-case`. Wo ein
+Begriff kein Feld ist, sondern ein abgeleiteter Zustand, steht das dort.
+
 ### Lebensmittel und Mengen
 
 **Lebensmittel**:
 Ein Name, den ein Mensch wiedererkennt, zusammen mit seinem KH-Wert je 100 g. Zwei
 Lebensmittel dürfen denselben KH-Wert tragen — was sie trennt, ist der Name.
 _Avoid_: Produkt, Zutat, Artikel
+_Code_: `Food`, Referenz `foodId`
 
 **KH-Wert**:
 Die Gramm Kohlenhydrate je 100 g eines Lebensmittels. Gemeint sind stets die verfügbaren
 Kohlenhydrate ohne Ballaststoffe.
 _Avoid_: Nährwert, Nährwerte, Kohlenhydratgehalt
+_Code_: `carbsPer100g` — die Einheit steht im Namen, weil der Wert allein nichtssagend ist
 
 **Portion**:
 Ein benanntes Gewicht, das zu einem Lebensmittel gehört („1 Scheibe" = 45 g). Ein
 Lebensmittel kann mehrere haben oder keine. Eine Portion ist ein Umrechner, keine
 Speichereinheit — festgehalten werden immer Gramm.
 _Avoid_: Standardportion, Stück, Einheit
+_Code_: `Portion` mit `name` und `grams`; nicht `Serving`, damit die Übersetzung 1:1 bleibt
 
 **Gramm**:
 Das Gewicht eines Lebensmittels in einem Eintrag, und zugleich die einzige Einheit, in der
 Kohlenhydrate festgehalten werden.
 _Avoid_: Menge, Gewicht
+_Code_: `grams`
 
 **Anzahl**:
 Wie oft eine Portion genommen wurde („2 Scheiben"). Bruchteile sind normal — eine halbe Scheibe ist
 kein Sonderfall.
 _Avoid_: Menge, Stückzahl
+_Code_: `count`, eine Dezimalzahl (ADR 0003); nicht `amount`/`quantity`, die „Menge"
+zurückbrächten, das hier absichtlich verboten ist
 
 **Portionsbeleg**:
 Worauf das Gewicht einer Portion beruht — eine amtliche Schwelle, eine Packungsangabe, eigenes
 Wiegen, eine benannte Konvention oder eine Schätzung, jeweils mit Stand. Jede Portion trägt einen,
 weil es für deutsche Stückgewichte keine freie Quelle gibt.
 _Avoid_: Quelle, Herkunft (steht schon für die Herkunft eines Lebensmittels)
+_Code_: `PortionEvidence`, am `Portion` als `evidence`; nicht `source`, das zu nah an `origin` liegt
 
 **Anzeigeeinheit**:
 BE (12 g) oder KE (10 g), optional zusätzlich zur Grammzahl eingeblendet. Eine reine
 Darstellungsform: nichts wird in BE oder KE erfasst oder festgehalten.
 _Avoid_: Einheit, Broteinheit als Speichergröße
+_Code_: `displayUnit: 'BE' | 'KE'` — die Kürzel sind Fachbegriffe und bleiben deutsch
 
 ### Erfassung
 
@@ -52,30 +65,37 @@ Das Protokoll eines gegessenen Lebensmittels zu einem Zeitpunkt. Er hält fest, 
 gerechnet wurde — Name, KH-Wert und gegebenenfalls Portion, so wie sie im Moment der
 Erfassung galten — und ändert sich nicht mehr, wenn das Lebensmittel später korrigiert wird.
 _Avoid_: Mahlzeit, Erfassung, Log, Datensatz
+_Code_: `Entry`; der Portions-Snapshot darin ist `portion: { name, grams, count }`
 
 **Mahlzeit-Etikett**:
 Ein optionales Etikett am Eintrag aus einer festen Menge: Frühstück, Mittag, Abend, Snack.
 Kein Etikett zu tragen ist ein normaler Zustand.
 _Avoid_: Mahlzeit, Kategorie, Tageszeit
+_Code_: `mealLabel?: 'breakfast' | 'lunch' | 'dinner' | 'snack'` — die deutschen Anzeigetexte
+liegen in der Anzeigeschicht, nicht im Datensatz
 
 **Tag**:
 Alle Einträge, deren Zeitpunkt in dasselbe Datum fällt — eine Sicht auf die Einträge, nichts
 Eigenständiges.
 _Avoid_: Tagebuch, Tageseintrag
+_Code_: `Day`, abgeleitet — kein gespeicherter Datensatz
 
 **Tagesverbrauch**:
 Die Summe der gerundeten Kohlenhydrate aller Einträge eines Tages. Gerundet wird beim Eintrag, nicht
 bei der Summe — deshalb geht die Tagesliste sichtbar auf.
 _Avoid_: Aufnahme, Konsum, Bilanz, Tagessumme
+_Code_: `dailyTotal` — nennt wie das deutsche Wort die Summe, nicht den Stoff
 
 **Zielwert**:
 Die Grammzahl Kohlenhydrate, gegen die ein Tag bewertet wird. Sie gilt ab dem Tag, an dem sie
 gesetzt wurde; frühere Tage behalten den Zielwert, der damals galt.
 _Avoid_: Limit, Budget, Tagesziel, Grenzwert
+_Code_: `Target { validFrom, grams }`, versioniert (ADR 0001); nicht `goal`, `limit`, `budget`
 
 **Favorit**:
 Ein Lebensmittel, das der Nutzer für den schnellen Zugriff markiert hat.
 _Avoid_: Merkliste, Schnellzugriff, Lieblingsessen
+_Code_: `isFavorite` — amerikanische Schreibung, hier wie überall
 
 ### Datenbestand
 
@@ -85,46 +105,62 @@ eine Lieferung, kein Bestand: beim Basisdatenabgleich geht sie in die Lebensmitt
 gehört dort dem Nutzer. Ausgelieferte Datensätze sind unveränderlich — Änderungen laufen über
 Reparaturen.
 _Avoid_: Datenbank, Lebensmitteldatenbank, Stammdaten
+_Code_: `shippedFoods`; nicht `seedList`, das eine einmalige Erstbefüllung unterstellt, die es
+nach ADR 0005 nicht gibt
 
 **Lebensmittelliste**:
 Der eine Bestand an Lebensmitteln, der dem Nutzer gehört. Jeder Datensatz darin ist änderbar und
 wirklich löschbar, gleichgültig ob er einmal mitgeliefert wurde.
 _Avoid_: Katalog, Auswahl
+_Code_: `foods` — es ist schlicht der Bestand an `Food`, kein eigener Typ
 
 **Referenzkopie**:
 Die ausgelieferte Startliste, wie sie im Bundle liegen bleibt. Sie wird nie angezeigt und nie
 gelesen, um die Lebensmittelliste zusammenzusetzen — sie beantwortet nur, woher ein Datensatz
 stammt, was ursprünglich darin stand und was sich wiederherstellen lässt.
 _Avoid_: Backup, Original, Default-Liste
+_Code_: `referenceCopy`, Zugriff über `referenceFood(id)` — dieselbe Datei wie `shippedFoods`,
+aber in anderer Rolle, deshalb ein eigener Name
 
 **Basisdatenabgleich**:
 Der Vorgang bei jedem App-Start, der neue Lebensmittel der Startliste übernimmt und offene
 Reparaturen anwendet. Rein additiv, idempotent und ohne Sonderfall für den ersten Start; ein
 Verzeichnis der je ausgelieferten IDs verhindert, dass Gelöschtes wiederkommt.
 _Avoid_: Seed, Migration, Sync, Import
+_Code_: `adoptBaseData()` über `baseData` (Startliste + Reparaturen) — „adopt" für das
+Übernehmen in den Besitz des Nutzers; `seed`, `sync`, `migrate` und `merge` sind auch im
+Englischen verboten, sie unterstellen Erstbefüllung oder eine Merge-Maschine
 
 **Eigenes Lebensmittel**:
 Ein Lebensmittel, dessen ID nicht in der Referenzkopie steht — der Nutzer hat es selbst angelegt.
 Es trägt eine zufällige ID (ULID), während mitgelieferte sprechende IDs tragen.
 _Avoid_: Custom-Eintrag, benutzerdefiniertes Lebensmittel
+_Code_: `origin === 'own'`, abgeleitet — kein Feld, kein `isCustom`
 
 **Korrektur**:
 Eine Änderung des Nutzers an einem mitgelieferten Lebensmittel. Sie ist kein eigener Datensatz,
 sondern ein abgeleiteter Zustand: der Datensatz weicht von der Referenzkopie ab.
 _Avoid_: Override, Anpassung, Patch
+_Code_: `origin === 'shipped-edited'`, Prädikat `isEdited(food)` — abgeleitet
 
 **Reparatur**:
 Eine ausgelieferte, gezielte Berichtigung eines bereits ausgelieferten Werts, mit Vorher- und
 Nachher-Wert und Begründung. Sie greift nur, solange der Nutzer den Wert nicht selbst geändert
 hat, und schreibt keine Einträge um.
 _Avoid_: Update, Patch, Hotfix
+_Code_: `Repair { id, foodId, field, from, to, reason }` — bewusst ein ungewöhnliches Wort,
+damit es sich nicht mit `update` verwechselt
 
 **Herkunft**:
 Woher ein Lebensmittel stammt — mitgeliefert, mitgeliefert und korrigiert, oder eigen. Sie ergibt
 sich aus dem Vergleich mit der Referenzkopie und wird nicht als Feld geführt.
 _Avoid_: Quelle, Typ
+_Code_: `origin: 'shipped' | 'shipped-edited' | 'own'`, abgeleitet; „mitgeliefert" heißt überall
+`shipped`
 
 **Einstellungen**:
 Alles, was der Nutzer für sich einstellt — Zielwert, Anzeigeeinheit, Tagesgrenze. Es gibt
 keine Accounts und keine Profile.
 _Avoid_: Profil, Konto, Nutzerdaten
+_Code_: `settings`
+</content>

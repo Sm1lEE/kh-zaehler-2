@@ -40,6 +40,15 @@ Multi-context repo (presence of `CONTEXT-MAP.md` at the root):
         └── docs/adr/
 ```
 
+## Language: describe in German, name in English
+
+Per [ADR 0007](../adr/0007-domaenensprache-deutsch-bezeichner-englisch.md), this applies to **every** session, not just ones touching the domain model:
+
+- **English** — all identifiers (types, fields, functions, enum values, file names, test names, export keys), code comments, commit messages, branch names, and every code block inside a document.
+- **German** — the UI and the curated food data, plus the running prose of `CONTEXT.md`, ADRs, and issues.
+
+The `_Code_` line on each `CONTEXT.md` glossary entry is the only place translation happens. Look the term up there rather than inventing an English name; if a concept has no `_Code_` line yet, that's a gap for `/domain-modeling`, not a licence to guess.
+
 ## Use the glossary's vocabulary
 
 When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `CONTEXT.md`. Don't drift to synonyms the glossary explicitly avoids.

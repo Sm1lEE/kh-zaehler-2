@@ -6,14 +6,14 @@ und seine ID verschwindet nie wieder daraus. Jede Änderung an bereits Ausgelief
 eine **Reparatur** — einen eigenen, versionierten Datensatz neben der Startliste:
 
 ```json
-{ "id": "r-003", "lebensmittel": "vollkornbrot", "feld": "khWert",
-  "von": 41, "nach": 4.1, "grund": "Tippfehler, BLS 4.0 nennt 4,1" }
+{ "id": "r-003", "foodId": "vollkornbrot", "field": "carbsPer100g",
+  "from": 41, "to": 4.1, "reason": "Tippfehler, BLS 4.0 nennt 4,1" }
 ```
 
-Angewandt wird sie beim Basisdatenabgleich **nur, wenn der Wert beim Nutzer noch exakt `von`
+Angewandt wird sie beim Basisdatenabgleich **nur, wenn der Wert beim Nutzer noch exakt `from`
 ist**. Hat er selbst schon etwas anderes eingetragen, wird übersprungen; vermerkt als erledigt
 wird sie in beiden Fällen. Soll ein Lebensmittel gar nicht mehr angeboten werden, wird es nicht
-entfernt, sondern trägt `zurueckgezogen: true`: Neuinstallationen übernehmen es nicht,
+entfernt, sondern trägt `withdrawn: true`: Neuinstallationen übernehmen es nicht,
 bestehende behalten es unangetastet.
 
 Zwei Gründe tragen das. Der erste ist, dass **falsche Zahlen sonst genau bei denen bleiben, die

@@ -14,7 +14,7 @@ daraus abgeleitet und nicht als Feld geführt.
 
 Der Grund ist die Auslieferung: die Startliste kommt als JSON mit der App und wird beim Update
 ersetzt. Alles, was auf einem mitgelieferten Datensatz stünde, wäre beim nächsten Deployment
-weg. Die naheliegende Alternative — ein einziger Bestand mit einem `herkunft`-Feld, in den die
+weg. Die naheliegende Alternative — ein einziger Bestand mit einem `origin`-Feld, in den die
 Auslieferung hineingemischt wird — verlangt bei jedem Update ein Zusammenführen von
 Nutzeränderung und neuem Lieferwert; getrennte Bestände lassen diese Arbeit gar nicht erst
 entstehen.

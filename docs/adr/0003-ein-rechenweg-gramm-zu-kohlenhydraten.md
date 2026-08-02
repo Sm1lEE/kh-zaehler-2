@@ -35,7 +35,7 @@ Namens und ein nackter Name verboten.** Es gibt „Reis, roh (Trockengewicht)" u
 aber kein „Reis". Beide werden ausgeliefert, weil beide echte Erfassungswege sind: Nudeln wiegt man
 vernünftigerweise roh ab, den Rest vom Vortag gekocht. Wo der Zustand nicht trennt, bleibt der Name
 schlicht — rohe Kartoffeln isst niemand, also heißt es „Kartoffeln, gegart" und fertig. Ein Feld
-`zustand` scheidet aus, weil die Lebensmittelliste flach ist und jeder Eintrag allein am Namen
+`state` scheidet aus, weil die Lebensmittelliste flach ist und jeder Eintrag allein am Namen
 unterscheidbar sein muss (Issue #4).
 
 **Eine Portion trägt ein Gewicht, nie Kohlenhydrate.** „1 Scheibe = 45 g", nicht „1 Scheibe = 21 g
@@ -46,7 +46,7 @@ unabhängig richtig oder falsch ist.
 
 Daraus ergeben sich zwei Invarianten für den Eintrag:
 
-- **Trägt ein Eintrag einen Portions-Snapshot, gilt immer `gramm = anzahl × portionsgewicht`.** Die
+- **Trägt ein Eintrag einen Portions-Snapshot, gilt immer `grams = portion.count × portion.grams`.** Die
   Anzahl anzupassen behält die Portion; die Gramm anzupassen löst sie ab, und der Eintrag wird ein
   reiner Gramm-Eintrag. Ein Snapshot, der „2 × 45 g" behauptet und daneben 105 g führt,
   widerspricht sich selbst, und jeder spätere Leser — Statistik, Export, Import auf einem fremden

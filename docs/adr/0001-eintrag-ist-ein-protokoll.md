@@ -14,7 +14,7 @@ eigenes Lebensmittel darf gelöscht werden, ohne die Historie zu zerreißen, ein
 für sich lesbar, auch wenn die Liste des Zielgeräts abweicht, und Auswertungen vergangener
 Zeiträume bleiben reproduzierbar.
 
-Aus demselben Grund ist der **Zielwert versioniert** (`{ gültigAb, gramm }`): würde er als
+Aus demselben Grund ist der **Zielwert versioniert** (`{ validFrom, grams }`): würde er als
 einzelne Zahl geführt, färbte eine Erhöhung rückwirkend vergangene Tage grün und die Statistik
 behauptete eine Verbesserung, die es nie gab. In der Oberfläche bleibt es ein einziges Feld —
 es zu ändern hängt still einen neuen Stand mit heutigem Datum an.
