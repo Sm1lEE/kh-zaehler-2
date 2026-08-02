@@ -30,8 +30,15 @@ Kohlenhydrate festgehalten werden.
 _Avoid_: Menge, Gewicht
 
 **Anzahl**:
-Wie oft eine Portion genommen wurde („2 Scheiben").
+Wie oft eine Portion genommen wurde („2 Scheiben"). Bruchteile sind normal — eine halbe Scheibe ist
+kein Sonderfall.
 _Avoid_: Menge, Stückzahl
+
+**Portionsbeleg**:
+Worauf das Gewicht einer Portion beruht — eine amtliche Schwelle, eine Packungsangabe, eigenes
+Wiegen, eine benannte Konvention oder eine Schätzung, jeweils mit Stand. Jede Portion trägt einen,
+weil es für deutsche Stückgewichte keine freie Quelle gibt.
+_Avoid_: Quelle, Herkunft (steht schon für die Herkunft eines Lebensmittels)
 
 **Anzeigeeinheit**:
 BE (12 g) oder KE (10 g), optional zusätzlich zur Grammzahl eingeblendet. Eine reine
@@ -57,7 +64,8 @@ Eigenständiges.
 _Avoid_: Tagebuch, Tageseintrag
 
 **Tagesverbrauch**:
-Die Summe der Kohlenhydrate aller Einträge eines Tages.
+Die Summe der gerundeten Kohlenhydrate aller Einträge eines Tages. Gerundet wird beim Eintrag, nicht
+bei der Summe — deshalb geht die Tagesliste sichtbar auf.
 _Avoid_: Aufnahme, Konsum, Bilanz, Tagessumme
 
 **Zielwert**:
