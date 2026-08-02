@@ -1,6 +1,6 @@
 # Ein Rechenweg: Gramm → Kohlenhydrate
 
-Es gibt genau eine Art, in der die App Kohlenhydrate ermittelt: `Gramm × KH-Wert ÷ 100`. Jedes
+Es gibt genau eine Art, in der die App Kohlenhydrate ermittelt: `grams × carbsPer100g ÷ 100`. Jedes
 Lebensmittel trägt seinen KH-Wert je 100 g, jeder Eintrag trägt Gramm, und daraus fällt die Zahl.
 Kein zweiter Modus, keine Umrechnung, keine Ausnahme.
 
