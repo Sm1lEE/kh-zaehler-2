@@ -81,4 +81,3 @@ jüngere?" trotzdem richtig beantworten. Zwei Zeitangaben, zwei Aufgaben.
   Entschieden wird das in #11.
 - **Weiterhin nicht vorgesehen und bewusst offen:** Konfliktauflösung, Vektor-Uhren, Geräte-IDs,
   Änderungsprotokolle. Alle drei sind nachrüstbar, und keiner von ihnen hätte heute einen Leser.
-</content>

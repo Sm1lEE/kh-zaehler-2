@@ -26,6 +26,12 @@ type Store = {
 }
 ```
 
+> **Ergänzt durch [ADR 0015](0015-der-import-ersetzt-die-datei-ist-der-zustand.md).** Die Naht
+> bekommt eine achte Methode, `replaceAll(snapshot)`, für den Import einer Sicherung — und sie ist
+> die **einzige, die `updatedAt` nicht setzt**, weil ein Import ein Zurückschreiben ist und keine
+> Änderung. `rescueDump()` liest dort außerdem `getAllKeys()` mit: der `singletons`-Store hat keinen
+> `keyPath`, ohne die Schlüssel sind seine beiden Objekte nicht auseinanderzuhalten.
+
 Der Bestand liegt **datensatzweise**, nicht als ein Dokument:
 
 ```ts
@@ -212,5 +218,3 @@ das und versteckt IndexedDB nicht.
 - **`durability`, `idb` und der Index sind ohne Migration änderbar.** Was *nicht* ohne Migration
   änderbar ist, sind die Store-Namen und die Schlüsselpfade — sie sind ab dem ersten
   ausgelieferten Gerät ein Vertrag, genauso wie die Exportschlüssel (#11).
-</content>
-</invoke>

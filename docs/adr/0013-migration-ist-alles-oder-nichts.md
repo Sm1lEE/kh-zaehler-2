@@ -116,10 +116,14 @@ bei Lockdown Mode die Ursache beim Namen.
 - **Diese Uhr hat nichts mit `startlisteVersion` oder den Reparaturen zu tun.** Der
   Basisdatenabgleich ist *Inhalt* und läuft bei jedem Start additiv (ADR 0006); die Schema-Version
   ist *Form* und ändert sich nur beim Umbau von Feldern. Zwei Uhren, die nichts voneinander wissen.
-- **Der Export erbt diese Zahl** (Empfehlung an #11, entschieden dort): dann beantwortet die Datei
-  beim Import die Frage „aus welcher Welt kommst du?" in derselben Sprache, die die Datenbank
-  spricht, statt eine zweite Zählung zu eröffnen. Ob die Rettungsdatei dieselbe Form hat wie der
-  normale Export, ist ebenfalls #11.
+- **Der Export erbt diese Zahl** — Empfehlung angenommen in
+  [ADR 0016](0016-eine-versionszahl-eine-reine-migrationsleiter.md): die Datei beantwortet die Frage
+  „aus welcher Welt kommst du?" in derselben Sprache, die die Datenbank spricht, statt eine zweite
+  Zählung zu eröffnen. **Die Rettungsdatei hat eine eigene Form** und ist keine Importquelle
+  ([ADR 0015](0015-der-import-ersetzt-die-datei-ist-der-zustand.md)).
+- **Die Skizze `migrateToV2(tx)` oben ist überholt.** ADR 0016 macht Migrationen zu **reinen
+  Funktionen über Datensätze**, weil eine importierte Sicherung dieselbe Umformung braucht und keine
+  Transaktion hat. Der `upgrade`-Hook bleibt zuständig für Stores und Indizes; den Inhalt schickt er
+  durch dieselbe Leiter wie der Import.
 - **Der Rohexport ist der Notnagel, nicht die Backup-Strategie.** Dass es einen freiwilligen,
   regelmäßigen Export gibt, ist #14.
-</content>

@@ -189,13 +189,14 @@ _Code_: `adoptBaseData()` über `baseData` (Startliste + Reparaturen) — „ado
 Englischen verboten, sie unterstellen Erstbefüllung oder eine Merge-Maschine
 
 **Basisdatenstand**:
-Die Buchführung **dieses einen Geräts** darüber, was es schon übernommen hat: welche ausgelieferten
-IDs und welche Reparaturen. Die beiden Verzeichnisse *sind* der Stand — deshalb braucht der
-Basisdatenabgleich keine Versionsnummer und keinen Sonderfall für den ersten Start (ADR 0006). Kein
-Nutzerdatum: er beschreibt das Gerät, nicht die Person.
-_Avoid_: Seed-Status, Migrationsstand, Version
-_Code_: `baseDataState`, ein einzelnes Objekt im `singletons`-Store (ADR 0012); trägt kein
-`updatedAt`, weil er nichts ordnen muss (ADR 0014)
+Zwei Verzeichnisse — welche ausgelieferten IDs und welche Reparaturen schon übernommen wurden. Sie
+*sind* der Stand, deshalb braucht der Basisdatenabgleich keine Versionsnummer und keinen Sonderfall
+für den ersten Start (ADR 0006). Er ist das **Negativbild der Lebensmittelliste**: zusammen sagen
+die beiden „diese Lebensmittel gibt es — und diese hier wurden einmal angeboten und sind fort."
+Weil die zweite Hälfte eine Nutzeraussage ist, reist er in der **Sicherung** mit (ADR 0015).
+_Avoid_: Seed-Status, Migrationsstand, Version, Gerätebuchführung
+_Code_: `baseDataState`, ein einzelnes Objekt im `singletons`-Store (ADR 0012) und ein Schlüssel im
+Export; trägt kein `updatedAt`, weil er nichts ordnen muss (ADR 0014)
 
 **Eigenes Lebensmittel**:
 Ein Lebensmittel, dessen ID nicht in der Referenzkopie steht — der Nutzer hat es selbst angelegt.
@@ -235,6 +236,33 @@ Profile.
 _Avoid_: Profil, Konto, Nutzerdaten
 _Code_: `settings`, ein einzelnes Objekt im `singletons`-Store (ADR 0012)
 
+### Sicherung
+
+**Sicherung**:
+Die eine Datei, die den vollständigen Bestand trägt — Lebensmittelliste, Einträge, Einstellungen und
+Basisdatenstand. Sie ist ein echtes Backup, kein Datenauszug: aus ihr allein lässt sich der Zustand
+wiederherstellen. Ein Import **ersetzt** damit den vorhandenen Bestand; die Datei *ist* der Zustand
+(ADR 0015).
+_Avoid_: Backup, Datei, Datenauszug, Rohexport (das ist der Notausgang)
+_Code_: `BackupFile` mit den Schlüsseln `app`, `schemaVersion`, `exportedAt`, `foods`, `entries`,
+`settings`, `baseDataState` — ab dem ersten ausgelieferten Gerät ein Vertrag (ADR 0012)
+
+**Export**:
+Die Handlung, die eine Sicherung erzeugt und aus der App herausgibt — als Download und, wo das
+Gerät es zulässt, über das native Teilen-Blatt. Freiwillig und vom Nutzer ausgelöst, nie
+automatisch.
+_Avoid_: Sichern, Herunterladen, Speichern
+_Code_: `exportBackup()`; der Teilen-Weg wird zur Laufzeit mit `navigator.canShare({ files })`
+erfragt, nicht angenommen
+
+**Import**:
+Die Handlung, die eine Sicherung zurückspielt. Sie prüft die Datei vollständig, bevor sie irgendetwas
+schreibt, bricht bei jedem ungültigen Datensatz ganz ab und lädt die App danach neu, damit der
+gewöhnliche Startweg den Basisdatenabgleich macht.
+_Avoid_: Wiederherstellen, Laden, Einlesen, Zusammenführen (es wird nie zusammengeführt)
+_Code_: `importBackup()`; schreibt über `replaceAll(snapshot)` — die einzige Naht-Methode, die den
+**Änderungszeitpunkt** nicht setzt, weil ein Import ein Zurückschreiben ist (ADR 0015)
+
 ### Speicher
 
 Begriffe der Speicherschicht. Sie beschreiben **keine Domäne** — sie stehen hier, damit die
@@ -249,12 +277,21 @@ _Avoid_: Zeitpunkt (steht für das Essen), Zeitstempel, geändert am
 _Code_: `updatedAt` an `Food`, `Entry` und `settings`, ein UTC-Moment
 (`'2026-08-02T17:04:11.482Z'`) — bewusst das Gegenteil von `eatenAt`, das eingefrorene Ortszeit ist
 
+**Migrationsleiter**:
+Die Kette von Umformungen, mit der Daten einer alten Schema-Version auf die aktuelle klettern — eine
+Sprosse je Version, jede eine **reine Funktion** über Datensätze. Sie hat zwei Aufrufer: den
+Versionswechsel der eigenen Datenbank und den Import einer alten Sicherung. Nur Inhalt klettert;
+Stores und Indizes anzulegen bleibt im Versionswechsel (ADR 0016).
+_Avoid_: Migration (steht für den ganzen Vorgang), Upgrade, Konverter
+_Code_: `LADDER` und `climb(snapshot, from)`; die Eingangsseite ist bewusst `AnySnapshot`
+
 **Rohexport**:
-Der Notausgang aus dem Fehlerbildschirm: alle vorgefundenen Stores mit allen Datensätzen, roh, ohne
-Deutung. Er kennt weder Lebensmittel noch Eintrag noch Einstellungen — nur Stores und Datensätze —
-und rettet deshalb auch eine Struktur, die es beim Schreiben seines Codes noch nicht gab. Er ist
-der Notnagel, nicht das Backup (ADR 0013).
-_Avoid_: Export (steht für den freiwilligen Export), Dump, Backup
-_Code_: `rescueDump()`; öffnet IndexedDB **ohne** Versionsnummer und darf nichts aus dem
-Domänenmodell importieren
-</content>
+Der Notausgang aus dem Fehlerbildschirm: alle vorgefundenen Stores mit allen Datensätzen und ihren
+Schlüsseln, roh, ohne Deutung. Er kennt weder Lebensmittel noch Eintrag noch Einstellungen — nur
+Stores und Datensätze — und rettet deshalb auch eine Struktur, die es beim Schreiben seines Codes
+noch nicht gab. Er ist der Notnagel, **keine Sicherung**, und ausdrücklich **keine Importquelle**
+(ADR 0013, 0015).
+_Avoid_: Export (steht für die freiwillige Handlung), Sicherung, Dump, Backup
+_Code_: `rescueDump()`; öffnet IndexedDB **ohne** Versionsnummer, liest je Store `getAll()` **und**
+`getAllKeys()` (der `singletons`-Store hat keinen `keyPath`) und darf nichts aus dem Domänenmodell
+importieren
