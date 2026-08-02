@@ -107,9 +107,31 @@ _Code_: `Target { validFrom: 'YYYY-MM-DD', grams: number | null }`, versioniert 
 `goal`, `limit`, `budget`
 
 **Favorit**:
-Ein Lebensmittel, das der Nutzer für den schnellen Zugriff markiert hat.
+Ein Lebensmittel, das der Nutzer von Hand nach oben gepinnt hat — ausschließlich die manuelle
+Markierung. Was die App selbst aus der Nutzung ableitet, ist kein Favorit, sondern eine Klausel
+der Vorschlagsreihenfolge. Favoriten stehen untereinander alphabetisch, sind unbegrenzt und
+werden nicht mitgeliefert. „Pinnen" ist als eingedeutschtes Verb erlaubt; „die Pins" als Liste
+nicht — es gibt keine zweite Liste (ADR 0010).
 _Avoid_: Merkliste, Schnellzugriff, Lieblingsessen
-_Code_: `isFavorite` — amerikanische Schreibung, hier wie überall
+_Code_: `isFavorite` — ein Feld am `Food`, amerikanische Schreibung, hier wie überall
+
+**Vorschlagsreihenfolge**:
+Die eine Reihenfolge, in der Lebensmittel angeboten werden — in der Liste wie im Suchergebnis,
+denn die Suche filtert dieselbe Liste. Vier Klauseln: Favoriten alphabetisch, dann im
+Nutzungsfenster Benutztes nach Anzahl der Einträge absteigend (bei Gleichstand die jüngere
+Nutzung zuerst), dann früher Benutztes nach letzter Nutzung absteigend, dann nie Benutztes
+alphabetisch. Vollständig abgeleitet.
+_Avoid_: Ranking, Relevanz, Sortierung
+_Code_: `orderFoods(foods, usageOf)`, abgeleitet — kein gespeicherter Zustand; das Fenster ist die
+Konstante `USAGE_WINDOW_DAYS = 30`, die eine Stellschraube, ohne Migration änderbar
+
+**Vorbelegung**:
+Gramm und gegebenenfalls Portion, die beim Erfassen schon im Formular stehen — übernommen aus dem
+letzten Eintrag zu diesem Lebensmittel. Sie gilt für jedes Lebensmittel, nicht nur für Favoriten,
+und veraltet nie, weil nichts an ihr gespeichert ist. Ohne vorherigen Eintrag gibt es keine.
+_Avoid_: Mengenvorschlag, Standardmenge, Schnelleintrag
+_Code_: `prefillFor(foodId)` → `{ grams, portion? }`, abgeleitet; nicht `lastAmount` — `amount` ist
+unter **Anzahl** gesperrt
 
 ### Datenbestand
 
@@ -153,7 +175,9 @@ _Code_: `origin === 'own'`, abgeleitet — kein Feld, kein `isCustom`
 
 **Korrektur**:
 Eine Änderung des Nutzers an einem mitgelieferten Lebensmittel. Sie ist kein eigener Datensatz,
-sondern ein abgeleiteter Zustand: der Datensatz weicht von der Referenzkopie ab.
+sondern ein abgeleiteter Zustand: der Datensatz weicht in einem **ausgelieferten Feld** von der
+Referenzkopie ab. Nutzereigene Felder zählen nicht mit — ein Lebensmittel zu pinnen ist keine
+Korrektur (ADR 0010).
 _Avoid_: Override, Anpassung, Patch
 _Code_: `origin === 'shipped-edited'`, Prädikat `isEdited(food)` — abgeleitet
 
@@ -167,7 +191,9 @@ damit es sich nicht mit `update` verwechselt
 
 **Herkunft**:
 Woher ein Lebensmittel stammt — mitgeliefert, mitgeliefert und korrigiert, oder eigen. Sie ergibt
-sich aus dem Vergleich mit der Referenzkopie und wird nicht als Feld geführt.
+sich aus dem Vergleich mit der Referenzkopie und wird nicht als Feld geführt. Verglichen werden
+die ausgelieferten Felder `name`, `carbsPer100g` und `portions`, nicht der ganze Datensatz
+(ADR 0010).
 _Avoid_: Quelle, Typ
 _Code_: `origin: 'shipped' | 'shipped-edited' | 'own'`, abgeleitet; „mitgeliefert" heißt überall
 `shipped`

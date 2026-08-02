@@ -29,6 +29,11 @@ stillschweigend von 41 auf 40 g wandern, zeigte die App bei jedem Nutzer „von 
 obwohl er nie etwas angefasst hat. Mit der Regel gilt nach jedem Abgleich: weicht ein Datensatz
 von der Referenzkopie ab, war es der Nutzer.
 
+> **Präzisiert durch [ADR 0010](0010-eine-liste-eine-abgeleitete-vorschlagsreihenfolge.md).** Der
+> Vergleich läuft über die **ausgelieferten Felder** (`name`, `carbsPer100g`, `portions`), nicht
+> über den ganzen Datensatz. Nutzereigene Felder wie `isFavorite` liegen zwar am selben
+> Datensatz, sind aber kein Kandidat für eine Korrektur.
+
 Die naheliegende Alternative — im Verzeichnis nicht nur die ID, sondern den ausgelieferten
 **Wert** zu merken und beim Update pro Feld zu mischen (unberührt → neuer Wert gewinnt, berührt →
 Nutzer gewinnt) — ist ausdrücklich verworfen. Sie baut die Merge-Maschine wieder auf, die ADR
