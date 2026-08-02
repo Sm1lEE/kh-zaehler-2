@@ -106,6 +106,24 @@ _Code_: `Target { validFrom: 'YYYY-MM-DD', grams: number | null }`, versioniert 
 `settings.targets` (ADR 0001, 0009); `grams: null` ist die Version „ab hier ohne Zielwert", nicht
 `goal`, `limit`, `budget`
 
+**Verlauf**:
+Das Kalendergitter, in dem jeder vergangene Tag als Balken vor seiner Ziellinie steht — zugleich
+die einzige Statistik der App und der einzige Weg in einen vergangenen Tag. Er rechnet **keine
+Kennzahlen** aus: kein Durchschnitt, keine Bilanz, keine Serie. Das Bild *ist* die
+Zusammenfassung (ADR 0011). Sieben Wochentagsspalten, senkrecht durchlaufend, Älteres oben.
+_Avoid_: Statistik, Kalender, Archiv, Historie (steht schon für die Zielwert-Historie)
+_Code_: `history` aus `DayCell { day, total, target }`, abgeleitet — kein gespeicherter Datensatz
+und kein Schlüssel im Export; die Skala ist `historyScale(cells)`, das Maximum über alle erfassten
+Tage
+
+**Lücke**:
+Ein Tag innerhalb der Nutzung, an dem nichts erfasst wurde. Sie ist **keine Null**: ein Tag mit
+wirklich 0 g Kohlenhydraten ist praktisch unmöglich, „nichts erfasst" heißt fast immer
+„vergessen". Im Verlauf trägt eine Lücke ihr Datum ohne Balken.
+_Avoid_: Nulltag, leerer Tag, Fehltag
+_Code_: `total: null` an der `DayCell`, abgeleitet — kein Feld; `0` ist an dieser Stelle verboten,
+weil es eine Behauptung wäre
+
 **Favorit**:
 Ein Lebensmittel, das der Nutzer von Hand nach oben gepinnt hat — ausschließlich die manuelle
 Markierung. Was die App selbst aus der Nutzung ableitet, ist kein Favorit, sondern eine Klausel
