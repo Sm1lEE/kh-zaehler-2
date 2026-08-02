@@ -65,7 +65,8 @@ Das Protokoll eines gegessenen Lebensmittels zu einem Zeitpunkt. Er hält fest, 
 gerechnet wurde — Name, KH-Wert und gegebenenfalls Portion, so wie sie im Moment der
 Erfassung galten — und ändert sich nicht mehr, wenn das Lebensmittel später korrigiert wird.
 _Avoid_: Mahlzeit, Erfassung, Log, Datensatz
-_Code_: `Entry`; der Portions-Snapshot darin ist `portion: { name, grams, count }`
+_Code_: `Entry`, Schlüssel `id` — eine ULID, weil Identität sich nicht nachrüsten lässt (ADR 0014);
+der Portions-Snapshot darin ist `portion: { name, grams, count }`
 
 **Mahlzeit-Etikett**:
 Ein optionales Etikett am Eintrag aus einer festen Menge: Frühstück, Mittag, Abend, Snack.
@@ -76,7 +77,9 @@ liegen in der Anzeigeschicht, nicht im Datensatz
 
 **Zeitpunkt**:
 Wann ein Eintrag gegessen wurde, festgehalten als die Uhrzeit, die beim Erfassen dastand. Sie wird
-nie umgerechnet — auch nicht, wenn das Gerät später in einer anderen Zeitzone steht.
+nie umgerechnet — auch nicht, wenn das Gerät später in einer anderen Zeitzone steht. Eine
+**fachliche Tatsache**, und deshalb nicht zu verwechseln mit dem **Änderungszeitpunkt**, der das
+Gegenteil ist (ADR 0014).
 _Avoid_: Datum, Uhrzeit, Zeitstempel
 _Code_: `eatenAt`, ein ISO-8601-String mit Offset (`'2026-03-03T19:00+01:00'`, ADR 0008); nicht
 `at`, damit ein späteres `recordedAt` daneben Platz hat
@@ -185,6 +188,15 @@ _Code_: `adoptBaseData()` über `baseData` (Startliste + Reparaturen) — „ado
 Übernehmen in den Besitz des Nutzers; `seed`, `sync`, `migrate` und `merge` sind auch im
 Englischen verboten, sie unterstellen Erstbefüllung oder eine Merge-Maschine
 
+**Basisdatenstand**:
+Die Buchführung **dieses einen Geräts** darüber, was es schon übernommen hat: welche ausgelieferten
+IDs und welche Reparaturen. Die beiden Verzeichnisse *sind* der Stand — deshalb braucht der
+Basisdatenabgleich keine Versionsnummer und keinen Sonderfall für den ersten Start (ADR 0006). Kein
+Nutzerdatum: er beschreibt das Gerät, nicht die Person.
+_Avoid_: Seed-Status, Migrationsstand, Version
+_Code_: `baseDataState`, ein einzelnes Objekt im `singletons`-Store (ADR 0012); trägt kein
+`updatedAt`, weil er nichts ordnen muss (ADR 0014)
+
 **Eigenes Lebensmittel**:
 Ein Lebensmittel, dessen ID nicht in der Referenzkopie steht — der Nutzer hat es selbst angelegt.
 Es trägt eine zufällige ID (ULID), während mitgelieferte sprechende IDs tragen.
@@ -221,5 +233,28 @@ Alles, was der Nutzer für sich einstellt — Zielwert und Anzeigeeinheit. Eine 
 nicht darunter: sie liegt fest um Mitternacht (ADR 0008). Es gibt keine Accounts und keine
 Profile.
 _Avoid_: Profil, Konto, Nutzerdaten
-_Code_: `settings`
+_Code_: `settings`, ein einzelnes Objekt im `singletons`-Store (ADR 0012)
+
+### Speicher
+
+Begriffe der Speicherschicht. Sie beschreiben **keine Domäne** — sie stehen hier, damit die
+Übersetzung an einer Stelle bleibt und niemand sie für fachliche Aussagen hält.
+
+**Änderungszeitpunkt**:
+Wann ein Datensatz zuletzt geschrieben wurde. Eine reine **Maschinenangabe** zum Ordnen von
+Fassungen, kein fachliches Datum: Sie wird nie angezeigt und heute von nichts gelesen. Es gibt sie
+nur, weil sie sich nicht nachrüsten lässt — später eingeführt trüge jeder Bestandsdatensatz das
+Migrationsdatum (ADR 0014).
+_Avoid_: Zeitpunkt (steht für das Essen), Zeitstempel, geändert am
+_Code_: `updatedAt` an `Food`, `Entry` und `settings`, ein UTC-Moment
+(`'2026-08-02T17:04:11.482Z'`) — bewusst das Gegenteil von `eatenAt`, das eingefrorene Ortszeit ist
+
+**Rohexport**:
+Der Notausgang aus dem Fehlerbildschirm: alle vorgefundenen Stores mit allen Datensätzen, roh, ohne
+Deutung. Er kennt weder Lebensmittel noch Eintrag noch Einstellungen — nur Stores und Datensätze —
+und rettet deshalb auch eine Struktur, die es beim Schreiben seines Codes noch nicht gab. Er ist
+der Notnagel, nicht das Backup (ADR 0013).
+_Avoid_: Export (steht für den freiwilligen Export), Dump, Backup
+_Code_: `rescueDump()`; öffnet IndexedDB **ohne** Versionsnummer und darf nichts aus dem
+Domänenmodell importieren
 </content>
