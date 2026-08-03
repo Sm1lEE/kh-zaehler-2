@@ -247,6 +247,7 @@ function AmountScreen({
           ? String(prefill.grams)
           : '',
   )
+  const [touched, setTouched] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -255,8 +256,11 @@ function AmountScreen({
   const grams = activePortion ? Math.round(activePortion.grams * num) : Math.round(num)
   const carbs = carbsFor(grams, food.carbsPer100g)
 
+  // The prefilled value is a suggestion, not a prefix: the first keypress replaces it.
   const press = (k: string) => {
-    if (k === '⌫') return setBuf((b) => b.slice(0, -1))
+    setTouched(true)
+    if (k === '⌫') return setBuf((b) => (touched ? b.slice(0, -1) : ''))
+    if (!touched) return setBuf(k === ',' ? '0,' : k)
     if (k === ',' && buf.includes(',')) return
     setBuf((b) => (b === '0' ? k : b + k))
   }
@@ -310,6 +314,7 @@ function AmountScreen({
             onClick={() => {
               setPortionIndex(i)
               setBuf('1')
+              setTouched(false)
             }}
             className={`shrink-0 rounded-full border px-3 py-1.5 text-sm ${
               portionIndex === i
