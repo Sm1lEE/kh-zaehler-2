@@ -7,13 +7,14 @@ import { VariantA, meta as metaA } from './VariantA'
 import { VariantB, meta as metaB } from './VariantB'
 import { VariantC, meta as metaC } from './VariantC'
 import { VariantD, meta as metaD } from './VariantD'
+import { VariantE, meta as metaE } from './VariantE'
 
-// D is the synthesis and therefore the default — A/B/C stay reachable as the record.
-const VARIANTS: VariantMeta[] = [metaD, metaA, metaB, metaC]
+// E and D are the live candidates; A/B/C stay reachable as the record.
+const VARIANTS: VariantMeta[] = [metaE, metaD, metaA, metaB, metaC]
 
 function readVariant(): string {
   const v = new URLSearchParams(window.location.search).get('variant')
-  return VARIANTS.some((x) => x.key === v) ? v! : 'D'
+  return VARIANTS.some((x) => x.key === v) ? v! : 'E'
 }
 
 export function App() {
@@ -36,6 +37,7 @@ export function App() {
   return (
     <div className="flex min-h-full justify-center sm:py-6">
       <div className="relative h-[100dvh] w-full max-w-[420px] overflow-hidden bg-white sm:h-[860px] sm:rounded-[2rem] sm:shadow-2xl">
+        {variant === 'E' && <VariantE key="E" store={store} />}
         {variant === 'D' && <VariantD key="D" store={store} />}
         {variant === 'A' && <VariantA key="A" store={store} />}
         {variant === 'B' && <VariantB key="B" store={store} />}
