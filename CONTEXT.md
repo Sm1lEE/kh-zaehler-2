@@ -28,7 +28,10 @@ _Code_: `carbsPer100g` — die Einheit steht im Namen, weil der Wert allein nich
 **Portion**:
 Ein benanntes Gewicht, das zu einem Lebensmittel gehört („1 Scheibe" = 45 g). Ein
 Lebensmittel kann mehrere haben oder keine. Eine Portion ist ein Umrechner, keine
-Speichereinheit — festgehalten werden immer Gramm.
+Speichereinheit — festgehalten werden immer Gramm. Sie ist das **Gedächtnis für den Fall ohne
+Waage** — unterwegs, beim Bäcker — und deshalb im Erfassungsweg eine **untergeordnete Abkürzung**:
+sie füllt das Grammfeld, statt es zu verdrängen, und zeigt Gewicht *und* Kohlenhydrate
+(ADR 0017). Zu Hause wird gewogen; dort braucht es sie nicht.
 _Avoid_: Standardportion, Stück, Einheit
 _Code_: `Portion` mit `name` und `grams`; nicht `Serving`, damit die Übersetzung 1:1 bleibt
 
@@ -40,7 +43,9 @@ _Code_: `grams`
 
 **Anzahl**:
 Wie oft eine Portion genommen wurde („2 Scheiben"). Bruchteile sind normal — eine halbe Scheibe ist
-kein Sonderfall.
+kein Sonderfall. Verstellt wird sie in **halben Schritten**, und erst nachdem eine Portion gewählt
+ist. Feiner wird es nicht: „⅓ Laugenstange" ist eine eigene benannte Portion, keine
+Nachkommastelle (ADR 0017).
 _Avoid_: Menge, Stückzahl
 _Code_: `count`, eine Dezimalzahl (ADR 0003); nicht `amount`/`quantity`, die „Menge"
 zurückbrächten, das hier absichtlich verboten ist
@@ -48,7 +53,9 @@ zurückbrächten, das hier absichtlich verboten ist
 **Portionsbeleg**:
 Worauf das Gewicht einer Portion beruht — eine amtliche Schwelle, eine Packungsangabe, eigenes
 Wiegen, eine benannte Konvention oder eine Schätzung, jeweils mit Stand. Jede Portion trägt einen,
-weil es für deutsche Stückgewichte keine freie Quelle gibt.
+weil es für deutsche Stückgewichte keine freie Quelle gibt. Der **häufigste Fall ist die
+Schätzung ohne Waage**: unterwegs erfragt man die Kohlenhydrate je 100 g und schätzt das
+Stückgewicht einmal (ADR 0017).
 _Avoid_: Quelle, Herkunft (steht schon für die Herkunft eines Lebensmittels)
 _Code_: `PortionEvidence`, am `Portion` als `evidence`; nicht `source`, das zu nah an `origin` liegt
 
@@ -149,7 +156,9 @@ Konstante `USAGE_WINDOW_DAYS = 30`, die eine Stellschraube, ohne Migration ände
 **Vorbelegung**:
 Gramm und gegebenenfalls Portion, die beim Erfassen schon im Formular stehen — übernommen aus dem
 letzten Eintrag zu diesem Lebensmittel. Sie gilt für jedes Lebensmittel, nicht nur für Favoriten,
-und veraltet nie, weil nichts an ihr gespeichert ist. Ohne vorherigen Eintrag gibt es keine.
+und veraltet nie, weil nichts an ihr gespeichert ist. Ohne vorherigen Eintrag gibt es keine. Sie
+ist ein **Vorschlag, kein Präfix**: der erste Tastendruck ersetzt sie (ADR 0017) — und weil sie in
+Gramm steht, erledigt sie den häufigen Fall „wie letztes Mal" ohne jede Portion.
 _Avoid_: Mengenvorschlag, Standardmenge, Schnelleintrag
 _Code_: `prefillFor(foodId)` → `{ grams, portion? }`, abgeleitet; nicht `lastAmount` — `amount` ist
 unter **Anzahl** gesperrt
