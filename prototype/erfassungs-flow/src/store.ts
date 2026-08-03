@@ -61,6 +61,27 @@ export function useProtoStore() {
     [diskMode],
   )
 
+  /** Correcting the amount leaves the snapshot alone — carbs are recomputed from the
+   *  entry's own carbsPer100g and rounded afresh (ADR 0001, ADR 0004). */
+  const updateEntryAmount = useCallback(
+    async (entryId: string, grams: number, portion?: EntryPortion): Promise<Entry> => {
+      await new Promise((r) => setTimeout(r, LATENCY[diskMode]))
+      if (diskMode === 'broken') {
+        throw new Error('Nicht gesichert — der Speicher ist nicht erreichbar.')
+      }
+      let updated: Entry | null = null
+      setEntries((prev) =>
+        prev.map((e) => {
+          if (e.id !== entryId) return e
+          updated = { ...e, grams: Math.round(grams), carbs: carbsFor(grams, e.carbsPer100g), portion }
+          return updated
+        }),
+      )
+      return updated!
+    },
+    [diskMode],
+  )
+
   const undo = useCallback(async (entryId: string) => {
     await new Promise((r) => setTimeout(r, LATENCY[diskMode]))
     setEntries((prev) => prev.filter((e) => e.id !== entryId))
@@ -78,11 +99,12 @@ export function useProtoStore() {
       diskMode,
       setDiskMode,
       saveEntry,
+      updateEntryAmount,
       addFood,
       undo,
       toggleFavorite,
     }),
-    [foods, entries, diskMode, saveEntry, addFood, undo, toggleFavorite],
+    [foods, entries, diskMode, saveEntry, updateEntryAmount, addFood, undo, toggleFavorite],
   )
 }
 
