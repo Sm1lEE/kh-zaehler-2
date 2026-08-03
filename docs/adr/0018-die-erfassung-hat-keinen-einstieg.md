@@ -5,6 +5,11 @@ als Kachelband **unten in der Tagesansicht**, immer sichtbar und daumennah; das 
 klappt dasselbe Band zu einer Trefferliste auf. Ein Tipp auf ein Lebensmittel öffnet ein **Overlay,
 auf dem nur die Menge steht**. Nach dem Sichern schließt es, und es erscheint **nichts**.
 
+> **Präzisiert durch ADR 0021 (aus #13):** „kein zweiter Bildschirm" gilt für den **häufigen** Weg —
+> Kachel, Overlay, Sichern. Die **Suche** hat am Gerät hinter der iPhone-Tastatur gelegen und ist
+> deshalb ein eigener Bildschirm geworden; sie ist der seltene Weg. Die Begründung dieses ADRs bleibt
+> davon unberührt, weil sie sich gegen eine Abgabe auf *jede* Erfassung richtet.
+
 Verworfen wurde die naheliegende Fassung: ein „+"-Knopf, der einen eigenen Erfassungsbildschirm
 öffnet, dort die Liste zeigt und die Menge in der Zeile aufklappt. Sie ist gebaut und am Gerät gegen
 diese hier verloren.
@@ -25,7 +30,8 @@ Vorbelegung rechnen synchron aus dem Speicher (ADR 0010, ADR 0012).
 
 Das Band macht die Liste dauerhaft sichtbar, und genau das ist beim **Eingeben** ein Nachteil: neben
 der einen Zahl, die zählt, stehen zwanzig andere Lebensmittel. Das Overlay dunkelt sie ab und trägt
-nur Name, Grammfeld, KH-Wert und die Portions-Abkürzungen (ADR 0017).
+nur Name, Grammfeld, KH-Wert und die Portions-Abkürzungen (ADR 0017) — dazu, seit #13, eine
+**zugeklappte Zeile „+ Etikett"**, die erst auf einen Tipp vier Chips zeigt (ADR 0020).
 
 Die in der Zeile aufklappende Fassung hat beides vermischt — Auswahl und Eingabe im selben
 Sichtfeld — und sich am Gerät schlechter bedient. Das Overlay ist damit kein Zierat, sondern die
@@ -68,6 +74,10 @@ bezahlt, die dem Tag gehört, und zwar dauerhaft, nicht nur während des Erfasse
 vier Kacheln je Reihe; darin bricht „Kartoffeln, gekocht" auf zwei Zeilen, und lesbarere Kacheln
 zeigen weniger Lebensmittel. Diese Abwägung ist mit dieser Entscheidung **nicht** getroffen, sie
 gehört zu #13.
+
+> **Entschieden in ADR 0019:** zugunsten des Tages. Das Band liegt im Ruhezustand als **eine**
+> waagrechte, seitlich wischbare Reihe da und öffnet sich auf einen breiten Griffstreifen zum
+> 4 × 2-Gitter. Es kostet damit eine Kachelhöhe statt zwei.
 
 Und: es gibt in der Erfassung **kein Rückgängig**. Ein versehentlich gesicherter Eintrag wird in der
 Tagesansicht gelöscht — mit allem, was ADR 0014 dazu sagt: keine Grabsteine, kein Papierkorb.

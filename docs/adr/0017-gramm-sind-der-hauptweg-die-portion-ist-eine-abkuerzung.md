@@ -74,6 +74,19 @@ Berichtigung still falsch.
 - **Der KH-Wert ist während der Eingabe sichtbar**, nicht erst nach dem Bestätigen. Er rechnet
   synchron aus dem Speicher (ADR 0012), es gibt also keinen Grund, ihn zurückzuhalten.
 
+## Nachtrag aus #13: auch die Gramm bekommen einen Stepper
+
+Der Gerätetest zu #13 hat ein zweites ± hervorgebracht, und damit die Frage, welches wann gilt. Die
+Antwort steht in ADR 0020: **ein** Bedienelement, dessen Bedeutung an der Portion hängt. Hängt eine
+Portion, verstellt es die **Anzahl** in halben Schritten — die Fassung von oben, unverändert. Hängt
+keine, verstellt es die **Gramm** in festen 10-g-Schritten, angeschrieben und **ohne Einrasten** auf
+Vielfache: eine gewogene 137 muss auf 147 gehen, nicht auf 140, sonst frisst der Stepper genau die
+Zahl, für die dieses ADR die Gramm zum Hauptweg gemacht hat.
+
+Das Grammfeld bleibt dabei **offen, fokussiert und vorbelegt**. Geprüft und verworfen wurde, den Fokus
+fallen zu lassen, damit die Tastatur nicht aufgeht — das hätte den Wiegefall verteuert, um einen
+Verdeckungsfehler zu umgehen, der an der Positionierung liegt (ADR 0021).
+
 ## Der ehrliche Preis
 
 Das Gewicht einer Bäckerportion ist eine **Schätzung**, und die App zeigt daraus eine glatte

@@ -45,7 +45,8 @@ _Code_: `grams`
 Wie oft eine Portion genommen wurde („2 Scheiben"). Bruchteile sind normal — eine halbe Scheibe ist
 kein Sonderfall. Verstellt wird sie in **halben Schritten**, und erst nachdem eine Portion gewählt
 ist. Feiner wird es nicht: „⅓ Laugenstange" ist eine eigene benannte Portion, keine
-Nachkommastelle (ADR 0017).
+Nachkommastelle (ADR 0017). Sie teilt sich das ± im Mengen-Blatt mit den Gramm: hängt eine Portion,
+gilt die Anzahl; hängt keine, gehen die Gramm in festen 10-g-Schritten (ADR 0020).
 _Avoid_: Menge, Stückzahl
 _Code_: `count`, eine Dezimalzahl (ADR 0003); nicht `amount`/`quantity`, die „Menge"
 zurückbrächten, das hier absichtlich verboten ist
@@ -61,7 +62,9 @@ _Code_: `PortionEvidence`, am `Portion` als `evidence`; nicht `source`, das zu n
 
 **Anzeigeeinheit**:
 BE (12 g) oder KE (10 g), optional zusätzlich zur Grammzahl eingeblendet. Eine reine
-Darstellungsform: nichts wird in BE oder KE erfasst oder festgehalten.
+Darstellungsform: nichts wird in BE oder KE erfasst oder festgehalten. Sie erscheint **nur im
+Mengen-Blatt**, neben den Kohlenhydraten des einzelnen Eintrags — nicht am Tagesverbrauch, weil der
+Zielwert in Gramm gesetzt wird und eine zweite Skala dort kein Ziel hätte (ADR 0019).
 _Avoid_: Einheit, Broteinheit als Speichergröße
 _Code_: `displayUnit: 'BE' | 'KE'` — die Kürzel sind Fachbegriffe und bleiben deutsch
 
@@ -77,10 +80,22 @@ der Portions-Snapshot darin ist `portion: { name, grams, count }`
 
 **Mahlzeit-Etikett**:
 Ein optionales Etikett am Eintrag aus einer festen Menge: Frühstück, Mittag, Abend, Snack.
-Kein Etikett zu tragen ist ein normaler Zustand.
+Kein Etikett zu tragen ist ein normaler Zustand. Gesetzt wird es im Mengen-Blatt über eine
+zugeklappte Zeile — beim Anlegen wie beim Korrigieren (ADR 0020). Es wird **nie aus der Uhrzeit
+geraten**: die Uhrzeit unterscheidet Snack nicht von Abend, und ein geratener Wert machte aus
+„kein Etikett" eine Ausnahme. Es ordnet nichts um; es bildet **Läufe** (ADR 0019).
 _Avoid_: Mahlzeit, Kategorie, Tageszeit
 _Code_: `mealLabel?: 'breakfast' | 'lunch' | 'dinner' | 'snack'` — die deutschen Anzeigetexte
 liegen in der Anzeigeschicht, nicht im Datensatz
+
+**Lauf**:
+Mehrere aufeinanderfolgende Einträge eines Tages, die dasselbe Mahlzeit-Etikett tragen. Ein Lauf mit
+Etikett trägt in der Tagesansicht eine Überschrift mit Zwischensumme, ein Lauf ohne Etikett steht
+schlicht da. Läufe **ordnen nichts um** — die Chronologie bleibt die eine Ordnung (ADR 0008), und
+deshalb kann dasselbe Etikett an einem Tag mehrere Läufe bilden.
+_Avoid_: Gruppe, Mahlzeit, Block, Abschnitt
+_Code_: `labelRuns(entries)` → `LabelRun { label, entries, total }`, abgeleitet — kein Datensatz und
+kein Schlüssel im Export
 
 **Zeitpunkt**:
 Wann ein Eintrag gegessen wurde, festgehalten als die Uhrzeit, die beim Erfassen dastand. Sie wird
@@ -101,7 +116,10 @@ aus `eatenAt`
 
 **Tagesverbrauch**:
 Die Summe der gerundeten Kohlenhydrate aller Einträge eines Tages. Gerundet wird beim Eintrag, nicht
-bei der Summe — deshalb geht die Tagesliste sichtbar auf.
+bei der Summe — deshalb geht die Tagesliste sichtbar auf. Er ist die **Leitzahl** und steht oben in
+der Tagesansicht, mit einem Balken und der Ziellinie darin; eine Überschreitung wird in derselben
+neutralen Sprache **benannt** wie eine Unterschreitung, nie eingefärbt (ADR 0019). Dass er
+hochzählt, ist zugleich die **einzige** Bestätigung nach dem Sichern (ADR 0012, ADR 0018).
 _Avoid_: Aufnahme, Konsum, Bilanz, Tagessumme
 _Code_: `dailyTotal` — nennt wie das deutsche Wort die Summe, nicht den Stoff
 
@@ -162,6 +180,23 @@ Gramm steht, erledigt sie den häufigen Fall „wie letztes Mal" ohne jede Porti
 _Avoid_: Mengenvorschlag, Standardmenge, Schnelleintrag
 _Code_: `prefillFor(foodId)` → `{ grams, portion? }`, abgeleitet; nicht `lastAmount` — `amount` ist
 unter **Anzahl** gesperrt
+
+**Kachelband**:
+Die Lebensmittelliste, wie sie unten in der Tagesansicht liegt — die Erfassung hat keinen anderen
+Einstieg (ADR 0018). Im Ruhezustand **eine** waagrechte, seitlich wischbare Reihe in der
+Vorschlagsreihenfolge; ein breiter Griffstreifen öffnet sie zum Gitter der ersten sieben plus „Neu".
+Aufklappen gibt **Übersicht, nicht Reichweite** — gewischt wird durch alles, und wer weiter sucht,
+sucht (ADR 0019, ADR 0021).
+_Avoid_: Favoritenleiste (Favoriten sind nur eine Klausel der Reihenfolge), Schnellzugriff, Dock
+_Code_: `foodBand`; der aufgeklappte Zustand ist Sitzungszustand und wird nicht gespeichert
+
+**Mengen-Blatt**:
+Das Blatt, auf dem eine Menge eingegeben wird — dasselbe für **Anlegen und Korrigieren**, in zwei
+Modi, mit dem Löschen darin (ADR 0020). Es trägt Name, KH-Wert, Grammfeld, die
+Portions-Abkürzungen, ein ±, die zugeklappte Etikett-Zeile und die **Anzeigeeinheit**. Es sitzt
+**über der Tastatur**, sonst liegt „Sichern" darunter (ADR 0021).
+_Avoid_: Dialog, Modal, Formular, Editor (es gibt keinen zweiten fürs Korrigieren)
+_Code_: `AmountSheet` mit `SheetTarget = { kind: 'new' | 'correct', … }`
 
 ### Datenbestand
 
