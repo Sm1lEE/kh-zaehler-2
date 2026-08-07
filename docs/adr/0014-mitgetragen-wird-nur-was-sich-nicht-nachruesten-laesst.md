@@ -74,7 +74,13 @@ jüngere?" trotzdem richtig beantworten. Zwei Zeitangaben, zwei Aufgaben.
 - **`recordedAt` bleibt offen** — wann ein Eintrag *erfasst* wurde, im Unterschied dazu, wann
   gegessen wurde. `CONTEXT.md` hält ihm schon den Platz frei. Ob es das braucht, entscheidet sich
   daran, ob Nachtragen und Umdatieren sichtbar sein sollen, und das ist **#17**. Für Sync wird es
-  nicht gebraucht.
+  nicht gebraucht. **Entschieden in ADR 0022: es gibt es nicht** — und zwar an diesem Prüfstein
+  selbst. Die ersten zehn Zeichen einer ULID sind ein 48-Bit-Millisekunden-Zeitstempel, der
+  Erfassungsmoment ist also für jeden Bestandsdatensatz **rekonstruierbar**. Damit ist der
+  Nebeneffekt, den dieser ADR nur nicht zur *Sortiergrundlage* machen wollte, hier zur Antwort
+  geworden: eine forensische Frage darf er beantworten, eine Ordnung nicht stiften. Sichtbar wird
+  ein Nachtrag ohnehin nicht — eine Markierung „nachgetragen" behauptete Vollständigkeit, die
+  ADR 0011 als nicht feststellbar verworfen hat.
 - **`baseDataState` bekommt kein `updatedAt` und ist kein Nutzerdatum**, sondern die Buchführung
   *dieses einen Geräts* darüber, was es übernommen hat. Beim Export gehört es damit vermutlich
   nicht in die Datei — sonst importierte ein zweites Gerät die Übernahme-Historie des ersten.

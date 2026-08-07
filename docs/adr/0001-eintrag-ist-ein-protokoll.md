@@ -23,7 +23,11 @@ es zu ändern hängt still einen neuen Stand mit heutigem Datum an.
 
 - Eine Wertkorrektur heilt die Vergangenheit nicht. Ob es zusätzlich ein „auf bestehende
   Einträge anwenden" gibt, ist eine eigene Entscheidung — die Snapshot-Form eröffnet diese
-  Wahl, eine reine Referenz würde sie erzwingen.
+  Wahl, eine reine Referenz würde sie erzwingen. **Entschieden in ADR 0022: es gibt es nicht.**
+  Der Snapshot ist unantastbar, weder gesammelt noch je Eintrag auffrischbar; ein falsch
+  gerechneter Eintrag wird gelöscht und neu erfasst. Ausschlaggebend war nicht die Ablehnung als
+  solche, sondern dass Aufschub hier nichts kostet: Snapshot und Lebensmittel liegen beide vor,
+  die Berichtigung bleibt jederzeit nachrüstbar.
 - Name und KH-Wert liegen redundant in jedem Eintrag. Bei der erwarteten Größenordnung von
   einigen tausend Einträgen im Jahr ist das ohne Belang.
 - Einträge, die vor dem ersten gesetzten Zielwert liegen, haben keinen und werden nicht

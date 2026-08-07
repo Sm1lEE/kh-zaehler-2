@@ -74,6 +74,9 @@ _Code_: `displayUnit: 'BE' | 'KE'` — die Kürzel sind Fachbegriffe und bleiben
 Das Protokoll eines gegessenen Lebensmittels zu einem Zeitpunkt. Er hält fest, womit
 gerechnet wurde — Name, KH-Wert und gegebenenfalls Portion, so wie sie im Moment der
 Erfassung galten — und ändert sich nicht mehr, wenn das Lebensmittel später korrigiert wird.
+Nachträglich änderbar sind **Menge und Zeitpunkt**, nie der Snapshot: es gibt weder ein „auf
+bestehende Einträge anwenden" noch ein Auffrischen einzelner Werte (ADR 0022). Gelöscht wird
+restlos, ohne Papierkorb und ohne Grabstein (ADR 0020).
 _Avoid_: Mahlzeit, Erfassung, Log, Datensatz
 _Code_: `Entry`, Schlüssel `id` — eine ULID, weil Identität sich nicht nachrüsten lässt (ADR 0014);
 der Portions-Snapshot darin ist `portion: { name, grams, count }`
@@ -101,10 +104,23 @@ kein Schlüssel im Export
 Wann ein Eintrag gegessen wurde, festgehalten als die Uhrzeit, die beim Erfassen dastand. Sie wird
 nie umgerechnet — auch nicht, wenn das Gerät später in einer anderen Zeitzone steht. Eine
 **fachliche Tatsache**, und deshalb nicht zu verwechseln mit dem **Änderungszeitpunkt**, der das
-Gegenteil ist (ADR 0014).
-_Avoid_: Datum, Uhrzeit, Zeitstempel
+Gegenteil ist (ADR 0014). Er ist **änderbar**, Datum und Uhrzeit zusammen, und darf **nicht in der
+Zukunft** liegen; beliebig weit zurück darf er. Beim Ändern **behält der Eintrag seinen Offset** —
+eine korrigierte Uhrzeit ist keine Aussage über die Zeitzone (ADR 0022). Wann ein Eintrag *erfasst*
+wurde, ist kein Feld: es steckt in der ULID seiner `id` und wird nirgends angezeigt.
+_Avoid_: Datum, Uhrzeit, Zeitstempel, `recordedAt` (gibt es nicht, ADR 0022)
 _Code_: `eatenAt`, ein ISO-8601-String mit Offset (`'2026-03-03T19:00+01:00'`, ADR 0008); nicht
-`at`, damit ein späteres `recordedAt` daneben Platz hat
+`at`, weil der Name aussprechen soll, welche der beiden Zeitangaben gemeint ist
+
+**Nachtrag**:
+Ein Eintrag, der für einen vergangenen Zeitpunkt erfasst wird — „das Abendessen von gestern habe ich
+vergessen". Der Normalfall, nicht die Ausnahme. Er entsteht, indem man in der Tagesansicht zum Tag
+navigiert und dort erfasst; das Datum kommt aus der Ansicht, die Uhrzeit wird gefragt (ADR 0022).
+Am Datensatz ist er **nicht erkennbar und soll es nicht sein**: eine Markierung „nachgetragen"
+behauptete Vollständigkeit, die die App nicht feststellen kann (ADR 0011).
+_Avoid_: Nacherfassung, Backfill, verspäteter Eintrag
+_Code_: kein Typ und kein Feld — ein `Entry` wie jeder andere; der Modus des Blatts heißt weiterhin
+`'new'`
 
 **Tag**:
 Alle Einträge, deren Zeitpunkt auf dasselbe Datum fällt — eine Sicht auf die Einträge, nichts
@@ -166,14 +182,17 @@ Die eine Reihenfolge, in der Lebensmittel angeboten werden — in der Liste wie 
 denn die Suche filtert dieselbe Liste. Vier Klauseln: Favoriten alphabetisch, dann im
 Nutzungsfenster Benutztes nach Anzahl der Einträge absteigend (bei Gleichstand die jüngere
 Nutzung zuerst), dann früher Benutztes nach letzter Nutzung absteigend, dann nie Benutztes
-alphabetisch. Vollständig abgeleitet.
+alphabetisch. Vollständig abgeleitet. „Nutzung" heißt dabei **`eatenAt`, nicht die Eingabezeit**
+(ADR 0022) — einen alten Tag nachzutragen verschiebt darum die Reihenfolge, obwohl man gerade
+getippt hat.
 _Avoid_: Ranking, Relevanz, Sortierung
 _Code_: `orderFoods(foods, usageOf)`, abgeleitet — kein gespeicherter Zustand; das Fenster ist die
 Konstante `USAGE_WINDOW_DAYS = 30`, die eine Stellschraube, ohne Migration änderbar
 
 **Vorbelegung**:
 Gramm und gegebenenfalls Portion, die beim Erfassen schon im Formular stehen — übernommen aus dem
-letzten Eintrag zu diesem Lebensmittel. Sie gilt für jedes Lebensmittel, nicht nur für Favoriten,
+letzten Eintrag zu diesem Lebensmittel, und „letzter" heißt nach **Zeitpunkt**, nicht nach
+Eingabezeit: gemeint ist das letzte Mal, dass man es *gegessen* hat (ADR 0022). Sie gilt für jedes Lebensmittel, nicht nur für Favoriten,
 und veraltet nie, weil nichts an ihr gespeichert ist. Ohne vorherigen Eintrag gibt es keine. Sie
 ist ein **Vorschlag, kein Präfix**: der erste Tastendruck ersetzt sie (ADR 0017) — und weil sie in
 Gramm steht, erledigt sie den häufigen Fall „wie letztes Mal" ohne jede Portion.
@@ -194,8 +213,12 @@ _Code_: `foodBand`; der aufgeklappte Zustand ist Sitzungszustand und wird nicht 
 Das Blatt, auf dem eine Menge eingegeben wird — dasselbe für **Anlegen und Korrigieren**, in zwei
 Modi, mit dem Löschen darin (ADR 0020). Es trägt Name, KH-Wert, Grammfeld, die
 Portions-Abkürzungen, ein ±, die zugeklappte Etikett-Zeile und die **Anzeigeeinheit**. Es sitzt
-**über der Tastatur**, sonst liegt „Sichern" darunter (ADR 0021).
-_Avoid_: Dialog, Modal, Formular, Editor (es gibt keinen zweiten fürs Korrigieren)
+**über der Tastatur**, sonst liegt „Sichern" darunter (ADR 0021). Dazu je Modus eine zugeklappte
+Zeitzeile: beim Anlegen die **Uhrzeit** (nie ein Datum), beim Korrigieren **„Zeitpunkt ändern"** mit
+Datum und Uhrzeit, das sich wie „Eintrag löschen" selbst durch sein Interface ersetzt (ADR 0022).
+Datum und Uhrzeit werden mit **nativen Feldern** eingegeben.
+_Avoid_: Dialog, Modal, Formular, Editor (es gibt keinen zweiten fürs Korrigieren), Verschieben (der
+Tag ist kein Ort — es heißt „Zeitpunkt ändern")
 _Code_: `AmountSheet` mit `SheetTarget = { kind: 'new' | 'correct', … }`
 
 ### Datenbestand

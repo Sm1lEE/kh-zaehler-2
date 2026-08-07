@@ -109,6 +109,12 @@ das genau die Höhe, die woanders fehlt (ADR 0021).
 - **Das Blatt wird höher als das aus #12.** Grammfeld, Abkürzungen, Anzahl-Stepper, Etikett-Zeile und
   „Sichern" — bei offener Tastatur ist das eng, und deshalb ist die Positionierung über der Tastatur
   keine Feinheit, sondern Voraussetzung (ADR 0021).
+- **Das Blatt trägt seit ADR 0022 zwei Zeilen mehr**, beide zugeklappt wie die Etikett-Zeile: im
+  `new`-Modus eine **Uhrzeit** (vorbelegt, aufgeklappt, wenn der angezeigte Tag nicht heute ist —
+  ein Datum trägt dieser Modus nie), im `correct`-Modus **„Zeitpunkt ändern"**, das sich nach dem
+  Muster von „Eintrag löschen" selbst durch sein Interface ersetzt und Datum *und* Uhrzeit trägt.
+  Damit ist auch das „⋯" ein zweites Mal verworfen — die seltene Handlung liegt im Blatt, nicht an
+  der Zeile. Die Höhenwarnung des letzten Punktes gilt entsprechend verschärft.
 - **Ein Modus mehr heißt ein Text mehr.** Der Knopf heißt beim Anlegen „Sichern" und beim Korrigieren
   „Übernehmen", der Kopf trägt im Korrektur-Modus eine Zeile „Menge korrigieren". Ohne diese Marken
   sähen beide Modi identisch aus, und das wäre schlimmer als zwei Wörter.
